@@ -191,6 +191,11 @@ convex/
   `fontSize`, `components`), not `createStyles(theme)`: the app has one theme.
 - Stores follow the kit: `createStore` and `createSelectors` from `core/state`, setters at the
   top level. No store is persisted, so `resetAllStores()` touches memory only, not MMKV.
+- `core/design-system` follows the kit's layout: `components/{controls,display,layout,text,icons}`,
+  `assets/` and `index.ts`. Two differences, both because the app has one theme and static
+  styles: there is no `theme/` folder, and the tokens are a `tokens/` folder (one file per token
+  family, plus `dimensions/` and `PlatformOS.ts`) instead of a single `tokens.ts`. The token
+  stories sit next to the tokens. `ToastProvider` is in `display/`.
 - The design system's stories run in the web Storybook (`.storybook/`, Vite and react-native-web)
   and on device (`.rnstorybook/`); see the [README](../../README.md#storybook).
 

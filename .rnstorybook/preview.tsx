@@ -6,10 +6,10 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useGlobals } from 'storybook/preview-api';
 
-import { colors } from '@/features/core/design-system/style/colors';
-import { fontSize } from '@/features/core/design-system/style/dimensions/fontSize';
-import { spacing } from '@/features/core/design-system/style/dimensions/spacing';
-import { fontFamily, fontsConfig } from '@/features/core/design-system/style/fontFamily';
+import { colors } from '@/features/core/design-system/tokens/colors';
+import { fontSize } from '@/features/core/design-system/tokens/dimensions/fontSize';
+import { spacing } from '@/features/core/design-system/tokens/dimensions/spacing';
+import { fontFamily, fontsConfig } from '@/features/core/design-system/tokens/fontFamily';
 import translationEn from '@/features/core/translations/libraries/locales/en.json';
 import translationIt from '@/features/core/translations/libraries/locales/it.json';
 

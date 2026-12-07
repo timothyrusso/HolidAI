@@ -5,8 +5,8 @@ import { type PropsWithChildren, useEffect } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { spacing } from '@/features/core/design-system/style/dimensions/spacing';
-import { fontsConfig } from '@/features/core/design-system/style/fontFamily';
+import { spacing } from '@/features/core/design-system/tokens/dimensions/spacing';
+import { fontsConfig } from '@/features/core/design-system/tokens/fontFamily';
 import translationEn from '@/features/core/translations/libraries/locales/en.json';
 import translationIt from '@/features/core/translations/libraries/locales/it.json';
 
