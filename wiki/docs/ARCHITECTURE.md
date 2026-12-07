@@ -148,12 +148,12 @@ Each is a deliberate departure from a kit rule, with the reason.
    is a UI-only concern with no second implementation, so a Tag and a Live Layer would add
    nothing.
 8. **Wrappers exported from a concern's `index.ts`.** Two kinds, neither behind a Tag. One-time
-   SDK setup that `app/_layout.tsx` calls before any facade exists: `initSentry`, `wrap`,
-   `registerNavigationContainer` and `reportBootFailure` in `core/sentry`, `initI18n` and
-   `restoreLanguage` in `core/translations`. And the navigation helpers the ViewModels and
-   layouts call: `navigationService`, `screenOptions` and `formSheetOptions` in
-   `core/navigation`. What the Sentry SDK does at run time (`captureException`, `withSpan`) is
-   behind the `Sentry` Tag.
+   SDK setup that runs before any facade exists: `app/_layout.tsx` calls `initSentry`, `wrap`,
+   `registerNavigationContainer` and `reportBootFailure` from `core/sentry` and `initI18n` from
+   `core/translations`, and `bootRuntime` (`core/runtime/runtime.ts`) calls `restoreLanguage`
+   once the runtime has booted. And the navigation helpers the ViewModels and layouts call:
+   `navigationService`, `screenOptions` and `formSheetOptions` in `core/navigation`. What the
+   Sentry SDK does at run time (`captureException`, `withSpan`) is behind the `Sentry` Tag.
 
 ## Behaviour notes
 
