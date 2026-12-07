@@ -8,20 +8,5 @@
       "!**/.claude/settings.local.json",
       "!**/features/core/design-system/assets/lottie"
     ]
-  },
-  "overrides": [
-    {
-      "includes": [
-        "**/features/core/state/libraries/createSelectors.ts",
-        "**/features/core/state/libraries/createStore.ts"
-      ],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noExplicitAny": "off"
-          }
-        }
-      }
-    }
-  ]
+  }
 }

@@ -19,11 +19,11 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  useTripGenerationStore.getState().actions.setBudgetInfo('Moderate');
+  useTripGenerationStore.getState().setBudgetInfo('Moderate');
 });
 
 afterEach(() => {
-  useTripGenerationStore.getState().actions.resetTripGenerationState();
+  useTripGenerationStore.getState().resetTripGenerationState();
 });
 
 /** Renders the facade over `fake`, generates a trip, runs `check`, and always disposes the runtime. */

@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  useTripGenerationStore.getState().actions.resetTripGenerationState();
+  useTripGenerationStore.getState().resetTripGenerationState();
 });
 
 describe('useGenerateTripPageLogic', () => {

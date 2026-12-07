@@ -1,7 +1,7 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { APICallError, generateText, Output } from 'ai';
 import { Effect, Layer, Schema } from 'effect';
-import { GeneratedTripResponseDTO } from '@/features/ai/data/dtos/GeneratedTripResponseDTO';
+import { GeneratedTripResponseDto } from '@/features/ai/data/dtos/GeneratedTripResponseDto';
 import { AiModels } from '@/features/ai/domain/entities/AiModels';
 import { GeminiExtractionError, GeminiSearchError } from '@/features/ai/domain/errors/AiErrors';
 import { GeneratedTripSchema } from '@/features/ai/domain/schemas/GeneratedTripSchema';
@@ -91,7 +91,7 @@ export const makeGeminiAiService = (fetch?: typeof globalThis.fetch) =>
                 generateText({
                   ...CALL_SETTINGS,
                   model: google(MODEL),
-                  output: Output.object({ schema: GeneratedTripResponseDTO }),
+                  output: Output.object({ schema: GeneratedTripResponseDto }),
                   prompt: extractionPrompt(prompt, context),
                   abortSignal: signal,
                 }).then(result => result.output),

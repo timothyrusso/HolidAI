@@ -14,7 +14,7 @@ const wizard = () => useTripGenerationStore.getState();
 const pickedOn = (year: number, month: number, day: number) => new Date(year, month - 1, day, 12);
 
 afterEach(() => {
-  useTripGenerationStore.getState().actions.resetTripGenerationState();
+  useTripGenerationStore.getState().resetTripGenerationState();
 });
 
 describe('useSearchPlacePageLogic', () => {

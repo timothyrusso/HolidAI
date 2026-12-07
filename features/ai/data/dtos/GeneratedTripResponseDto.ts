@@ -5,7 +5,7 @@ import { normalizeDateToISO } from '@/features/ai/domain/utils/normalizeDateToIS
  * The trip the extract step asks the model for, in the SDK's format: the descriptions guide the
  * model, and the SDK checks the answer against it. `GeneratedTripSchema` mirrors it for the domain.
  */
-export const GeneratedTripResponseDTO = z.object({
+export const GeneratedTripResponseDto = z.object({
   tripDetails: z.object({
     location: z.string(),
     budget: z.string(),

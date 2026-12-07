@@ -37,7 +37,7 @@ const TypicalDish = Schema.Struct({
 });
 
 /**
- * A trip as the model generates it, the domain's view of `GeneratedTripResponseDTO`: both accept
+ * A trip as the model generates it, the domain's view of `GeneratedTripResponseDto`: both accept
  * the same answers. Dates are normalized to ISO, and the fields the enrichment fills later
  * (photos, dish images, cover image) default to empty.
  */

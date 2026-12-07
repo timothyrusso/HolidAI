@@ -1,7 +1,7 @@
 import type {
-  WikimediaImageInfoDTO,
-  WikimediaPageDTO,
-} from '@/features/core/images/data/dtos/WikimediaSearchResponseDTO';
+  WikimediaImageInfoDto,
+  WikimediaPageDto,
+} from '@/features/core/images/data/dtos/WikimediaSearchResponseDto';
 import { FOOD_CATEGORY_KEYWORDS } from '@/features/core/images/domain/entities/foodCategoryKeywords';
 import { IMAGE_RESOLUTION } from '@/features/core/images/domain/entities/imageResolutions';
 
@@ -34,7 +34,7 @@ const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png'] as const;
 const MIN_IMAGE_DIMENSION_PX = IMAGE_RESOLUTION.low;
 
 /** A Commons search result with everything the app shows: a thumbnail and its size. */
-export type UsableImageInfoDTO = WikimediaImageInfoDTO & {
+export type UsableImageInfoDto = WikimediaImageInfoDto & {
   readonly thumburl: string;
   readonly width: number;
   readonly height: number;
@@ -56,7 +56,7 @@ const wholeWord = (word: string): RegExp =>
 
 const FOOD_CATEGORY_PATTERNS = FOOD_CATEGORY_KEYWORDS.map(wholeWord);
 
-const hasFoodCategory = (page: WikimediaPageDTO, dish: string): boolean => {
+const hasFoodCategory = (page: WikimediaPageDto, dish: string): boolean => {
   if (!page.categories?.length) return false;
   const dishPattern = wholeWord(dish);
   return page.categories.some(cat => {
@@ -65,7 +65,7 @@ const hasFoodCategory = (page: WikimediaPageDTO, dish: string): boolean => {
   });
 };
 
-const isUsableImage = (info: WikimediaImageInfoDTO | undefined): info is UsableImageInfoDTO => {
+const isUsableImage = (info: WikimediaImageInfoDto | undefined): info is UsableImageInfoDto => {
   if (info?.thumburl === undefined || info.width === undefined || info.height === undefined) return false;
   if (info.width < MIN_IMAGE_DIMENSION_PX && info.height < MIN_IMAGE_DIMENSION_PX) return false;
   if (!isAllowedImageExtension(info.thumburl)) return false;
@@ -77,7 +77,7 @@ const isUsableImage = (info: WikimediaImageInfoDTO | undefined): info is UsableI
  * rendered to png), large enough, unrestricted, and filed under a food category or one naming the
  * dish, matched as whole words. `null` when none is.
  */
-export const selectDishImage = (pages: readonly WikimediaPageDTO[], dish: string): UsableImageInfoDTO | null => {
+export const selectDishImage = (pages: readonly WikimediaPageDto[], dish: string): UsableImageInfoDto | null => {
   for (const page of pages) {
     const info = page.imageinfo?.[0];
     if (isUsableImage(info) && hasFoodCategory(page, dish)) return info;

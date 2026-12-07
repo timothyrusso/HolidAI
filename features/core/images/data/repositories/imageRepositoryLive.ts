@@ -7,9 +7,9 @@ import {
   WIKIMEDIA_HEADERS,
   wikimediaDishSearchUrl,
 } from '@/features/core/images/data/adapters/wikimediaDishSearch';
-import { GooglePlacesSearchResponseDTO } from '@/features/core/images/data/dtos/GooglePlacesSearchResponseDTO';
-import { UnsplashSearchResponseDTO } from '@/features/core/images/data/dtos/UnsplashSearchResponseDTO';
-import { WikimediaSearchResponseDTO } from '@/features/core/images/data/dtos/WikimediaSearchResponseDTO';
+import { GooglePlacesSearchResponseDto } from '@/features/core/images/data/dtos/GooglePlacesSearchResponseDto';
+import { UnsplashSearchResponseDto } from '@/features/core/images/data/dtos/UnsplashSearchResponseDto';
+import { WikimediaSearchResponseDto } from '@/features/core/images/data/dtos/WikimediaSearchResponseDto';
 import type { ImageRequest } from '@/features/core/images/domain/entities/ImageRequest';
 import { IMAGE_RESOLUTION } from '@/features/core/images/domain/entities/imageResolutions';
 import { UrlType } from '@/features/core/images/domain/entities/UrlType';
@@ -37,7 +37,7 @@ export const ImageRepositoryLive = Layer.effect(
         const body = yield* http.getJson(`${UNSPLASH_SEARCH_URL}?page=1&query=${encodeURIComponent(query)}`, {
           headers: { Authorization: `Client-ID ${apiKey}` },
         });
-        const response = yield* decode(UnsplashSearchResponseDTO, 'unsplash')(body);
+        const response = yield* decode(UnsplashSearchResponseDto, 'unsplash')(body);
         const photo = response.results[0];
         return photo ? { url: photo.urls[urlType], blurHash: photo.blur_hash ?? undefined } : null;
       });
@@ -50,7 +50,7 @@ export const ImageRepositoryLive = Layer.effect(
           { textQuery: query },
           { headers: { 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': 'places.id,places.photos' } },
         );
-        const response = yield* decode(GooglePlacesSearchResponseDTO, 'googlePlaces')(body);
+        const response = yield* decode(GooglePlacesSearchResponseDto, 'googlePlaces')(body);
         return { apiKey, names: (response.places?.[0]?.photos ?? []).map(photo => photo.name) };
       });
 
@@ -62,7 +62,7 @@ export const ImageRepositoryLive = Layer.effect(
     const wikimediaDish = (dish: string, widthPx: number) =>
       Effect.gen(function* () {
         const body = yield* http.getJson(wikimediaDishSearchUrl(dish, widthPx), { headers: WIKIMEDIA_HEADERS });
-        const response = yield* decode(WikimediaSearchResponseDTO, 'wikimediaDish')(body);
+        const response = yield* decode(WikimediaSearchResponseDto, 'wikimediaDish')(body);
         const info = selectDishImage(Object.values(response.query?.pages ?? {}), dish);
         return info ? { url: info.thumburl } : null;
       });

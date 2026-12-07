@@ -1,6 +1,4 @@
-import { shallow } from 'zustand/shallow';
-import { createWithEqualityFn } from 'zustand/traditional';
-import { createSelectors, registerStore } from '@/features/core/state';
+import { createSelectors, createStore } from '@/features/core/state';
 import type { DatesInfo } from '@/features/trip-generation/domain/entities/DatesInfo';
 import type { LocationInfo } from '@/features/trip-generation/domain/entities/LocationInfo';
 
@@ -13,14 +11,12 @@ export type TripGenerationState = {
 };
 
 export type TripGenerationActions = {
-  actions: {
-    setLocationInfo: (locationInfo: LocationInfo) => void;
-    setTravelerType: (travelerType: string) => void;
-    setTravelersNumber: (travelersNumber: number) => void;
-    setDatesInfo: (datesInfo: DatesInfo) => void;
-    setBudgetInfo: (budgetInfo: string) => void;
-    resetTripGenerationState: () => void;
-  };
+  setLocationInfo: (locationInfo: LocationInfo) => void;
+  setTravelerType: (travelerType: string) => void;
+  setTravelersNumber: (travelersNumber: number) => void;
+  setDatesInfo: (datesInfo: DatesInfo) => void;
+  setBudgetInfo: (budgetInfo: string) => void;
+  resetTripGenerationState: () => void;
 };
 
 const initialState: TripGenerationState = {
@@ -40,22 +36,15 @@ const initialState: TripGenerationState = {
   budgetInfo: '',
 };
 
-export const createTripGenerationStore = () =>
-  createWithEqualityFn<TripGenerationState & TripGenerationActions>()(
-    set => ({
-      ...initialState,
-      actions: {
-        setLocationInfo: locationInfo => set({ locationInfo }),
-        setTravelerType: travelerType => set({ travelerType }),
-        setTravelersNumber: travelersNumber => set({ travelersNumber }),
-        setDatesInfo: datesInfo => set({ datesInfo }),
-        setBudgetInfo: budgetInfo => set({ budgetInfo }),
-        resetTripGenerationState: () => set(initialState),
-      },
-    }),
-    shallow,
-  );
+const tripGenerationStore = createStore<TripGenerationState & TripGenerationActions>(set => ({
+  ...initialState,
+  setLocationInfo: locationInfo => set({ locationInfo }),
+  setTravelerType: travelerType => set({ travelerType }),
+  setTravelersNumber: travelersNumber => set({ travelersNumber }),
+  setDatesInfo: datesInfo => set({ datesInfo }),
+  setBudgetInfo: budgetInfo => set({ budgetInfo }),
+  resetTripGenerationState: () => set(initialState),
+}));
 
-export const useTripGenerationStore = createTripGenerationStore();
-export const tripGenerationStoreSelectors = createSelectors(useTripGenerationStore);
-registerStore(useTripGenerationStore);
+/** The answers of the create-trip wizard, kept while the user moves between its steps. */
+export const useTripGenerationStore = createSelectors(tripGenerationStore);
