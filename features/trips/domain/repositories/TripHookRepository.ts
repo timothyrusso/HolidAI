@@ -6,7 +6,7 @@ import type { CoverImage } from '@/features/trips/domain/entities/CoverImage';
 import type { Trip, TripAiResp } from '@/features/trips/domain/entities/Trip';
 
 /** The signed-in user's trips over Convex: a live list, and mutations as Effects. */
-export interface ITripRepository {
+export interface TripHookRepository {
   /** The user's trips, `undefined` while they load. */
   getTrips(): readonly Trip[] | undefined;
   addTrip(params: {

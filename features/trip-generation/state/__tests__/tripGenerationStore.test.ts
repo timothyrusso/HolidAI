@@ -1,26 +1,26 @@
-import { createTripGenerationStore } from '@/features/trip-generation/state/tripGenerationStore';
+import { resetAllStores } from '@/features/core/state';
+import { useTripGenerationStore } from '@/features/trip-generation/state/tripGenerationStore';
 
 const KYOTO = { name: 'Kyoto, Japan', coordinates: { lat: 35.0116, lng: 135.7681 }, photoRef: 'ref', url: 'url' };
 const MAY = { startDate: new Date('2026-05-12'), endDate: new Date('2026-05-15'), totalNoOfDays: 4 };
 
+const wizard = () => useTripGenerationStore.getState();
+
+afterEach(resetAllStores);
+
 describe('tripGenerationStore', () => {
   it('starts with an empty wizard for one traveler', () => {
-    const store = createTripGenerationStore();
-
-    expect(store.getState()).toMatchObject({ travelerType: '', travelersNumber: 1, budgetInfo: '' });
+    expect(wizard()).toMatchObject({ travelerType: '', travelersNumber: 1, budgetInfo: '' });
   });
 
   it('keeps each answer of the wizard', () => {
-    const store = createTripGenerationStore();
-    const set = store.getState().actions;
+    wizard().setLocationInfo(KYOTO);
+    wizard().setTravelerType('Couple');
+    wizard().setTravelersNumber(2);
+    wizard().setDatesInfo(MAY);
+    wizard().setBudgetInfo('Moderate');
 
-    set.setLocationInfo(KYOTO);
-    set.setTravelerType('Couple');
-    set.setTravelersNumber(2);
-    set.setDatesInfo(MAY);
-    set.setBudgetInfo('Moderate');
-
-    expect(store.getState()).toMatchObject({
+    expect(wizard()).toMatchObject({
       locationInfo: KYOTO,
       travelerType: 'Couple',
       travelersNumber: 2,
@@ -30,12 +30,21 @@ describe('tripGenerationStore', () => {
   });
 
   it('clears every answer on reset', () => {
-    const store = createTripGenerationStore();
-    store.getState().actions.setBudgetInfo('Moderate');
-    store.getState().actions.setTravelersNumber(3);
+    wizard().setBudgetInfo('Moderate');
+    wizard().setTravelersNumber(3);
 
-    store.getState().actions.resetTripGenerationState();
+    wizard().resetTripGenerationState();
 
-    expect(store.getState()).toMatchObject({ travelersNumber: 1, budgetInfo: '' });
+    expect(wizard()).toMatchObject({ travelersNumber: 1, budgetInfo: '' });
+  });
+
+  it('goes back to an empty wizard, setters included, when every store is reset', () => {
+    wizard().setBudgetInfo('Moderate');
+
+    resetAllStores();
+
+    expect(wizard().budgetInfo).toBe('');
+    wizard().setBudgetInfo('Luxury');
+    expect(wizard().budgetInfo).toBe('Luxury');
   });
 });

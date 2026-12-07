@@ -1,12 +1,12 @@
 import { Either, Schema } from 'effect';
 import answer from '@/features/ai/__fixtures__/generatedTripAnswer.json';
-import { GeneratedTripResponseDTO } from '@/features/ai/data/dtos/GeneratedTripResponseDTO';
+import { GeneratedTripResponseDto } from '@/features/ai/data/dtos/GeneratedTripResponseDto';
 import { GeneratedTripSchema } from '@/features/ai/domain/schemas/GeneratedTripSchema';
 
 const decodeDomain = (input: unknown) => Schema.decodeUnknownEither(GeneratedTripSchema)(input);
-const decodeSdk = (input: unknown) => GeneratedTripResponseDTO.safeParse(input);
+const decodeSdk = (input: unknown) => GeneratedTripResponseDto.safeParse(input);
 
-describe('GeneratedTripSchema mirrors GeneratedTripResponseDTO', () => {
+describe('GeneratedTripSchema mirrors GeneratedTripResponseDto', () => {
   it('decodes a model answer to the trip the SDK schema parses', () => {
     const sdk = decodeSdk(answer);
 

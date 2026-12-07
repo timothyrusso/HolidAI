@@ -3,9 +3,9 @@ import { useMutation } from 'convex/react';
 import { Effect } from 'effect';
 import { api } from '@/convex/_generated/api';
 import { toAppError } from '@/features/core/error';
-import type { IUserRepository } from '@/features/user/domain/entities/repositories/IUserRepository';
+import type { UserHookRepository } from '@/features/user/domain/repositories/UserHookRepository';
 
-export const useUserRepository = (): IUserRepository => {
+export const useUserRepository = (): UserHookRepository => {
   const { user } = useUser();
   const decrementUserTokens = useMutation(api.users.decrementUserTokens);
 

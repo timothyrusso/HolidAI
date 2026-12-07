@@ -1,7 +1,7 @@
 import type { Effect } from 'effect';
 import type { UnexpectedError } from '@/features/core/error';
 
-export interface IUserRepository {
+export interface UserHookRepository {
   getUser():
     | { id: string; username: string | null; email: string | undefined; profileImageUrl: string | undefined }
     | undefined;

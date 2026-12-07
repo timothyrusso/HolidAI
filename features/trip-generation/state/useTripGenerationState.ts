@@ -1,10 +1,23 @@
-import { tripGenerationStoreSelectors } from '@/features/trip-generation/state/tripGenerationStore';
+import {
+  type TripGenerationActions,
+  useTripGenerationStore,
+} from '@/features/trip-generation/state/tripGenerationStore';
 
-export const useTripGenerationState = () => {
-  const { actions, ...tripSelectors } = tripGenerationStoreSelectors.use;
+const { setLocationInfo, setTravelerType, setTravelersNumber, setDatesInfo, setBudgetInfo, resetTripGenerationState } =
+  useTripGenerationStore.getState();
 
-  return {
-    tripActions: actions(),
-    tripSelectors,
-  };
+/** The wizard's setters and nothing else. They never change, so they are read once, at load. */
+const tripActions: TripGenerationActions = {
+  setLocationInfo,
+  setTravelerType,
+  setTravelersNumber,
+  setDatesInfo,
+  setBudgetInfo,
+  resetTripGenerationState,
 };
+
+/** The wizard's selector hooks (`tripSelectors.budgetInfo()`) and its setters. */
+export const useTripGenerationState = () => ({
+  tripActions,
+  tripSelectors: useTripGenerationStore.use,
+});

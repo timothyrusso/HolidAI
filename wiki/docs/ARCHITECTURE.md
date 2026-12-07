@@ -44,7 +44,7 @@ There is no tier 4.
 | `core/storage` | the `Storage` Tag over one encrypted MMKV instance (`holidai.expo.storage`), keyed from `AppConfig`; objects go through Schema |
 | `core/images` | the `ImageRepository` Tag over Unsplash, Google Places and Wikimedia, `fetchImage`, `useGetImage`, `usePlacePhotoUrls` |
 | `core/query` | `queryClient` |
-| `core/state` | `createSelectors`, `registerStore`, `resetAllStores` |
+| `core/state` | `createStore`, `createSelectors`, `resetAllStores` |
 | `core/translations` | i18next, the `en` and `it` catalogs, `useChangeLanguage`, `languageToRestore` |
 | `core/dates`, `core/navigation`, `core/toast` | date formatting for prompts and screens; routes and `navigationService`; the toast |
 | `core/design-system` | components, tokens, assets and their Storybook stories |
@@ -64,7 +64,7 @@ HolidAI wires dependencies two ways.
 - **Hook repositories** for Convex and Clerk, as in the kit's
   [hook repositories](https://github.com/timothyrusso/agentic-kit/blob/main/ARCHITECTURE.md#hook-repositories-hook-only-sdks):
   `trips/data/repositories/useTripRepository.ts` and `user/data/repositories/useUserRepository.ts`,
-  typed by `ITripRepository` and `IUserRepository` in `domain/entities/repositories/`.
+  typed by `TripHookRepository` and `UserHookRepository` in `domain/repositories/`.
 
 ### Convex boundary
 
@@ -100,7 +100,7 @@ HolidAI wires dependencies two ways.
   for that reason.
 - **The trip entity is the AI's answer.** `TripAiResp` in `trips/domain/entities/Trip.ts` is
   `GeneratedTrip`, the type `GeneratedTripSchema` decodes in `ai`. The extract step asks the model
-  for a Zod schema (`ai/data/dtos/GeneratedTripResponseDTO.ts`, the format the Vercel AI SDK
+  for a Zod schema (`ai/data/dtos/GeneratedTripResponseDto.ts`, the format the Vercel AI SDK
   takes), and `GeneratedTripSchema` re-decodes its answer; a test keeps the two accepting the same
   fixtures.
 - **Optional config keys fail late.** The Convex URL, the Clerk key and the MMKV key are required
@@ -143,6 +143,17 @@ Each is a deliberate departure from a kit rule, with the reason.
    hang it on.
 6. **Console in Convex.** `convex/http.ts` and `convex/users.ts` run on Convex's servers with no
    `Logger`; their `console.error` carries a `biome-ignore`.
+7. **A hook that is the whole service imports its wrapper.** The kit lets only `data/` import
+   `libraries/`. `useToast` (`core/toast/hooks/`) imports `toastClient` directly: showing a toast
+   is a UI-only concern with no second implementation, so a Tag and a Live Layer would add
+   nothing.
+8. **Wrappers exported from a concern's `index.ts`.** Two kinds, neither behind a Tag. One-time
+   SDK setup that runs before any facade exists: `app/_layout.tsx` calls `initSentry`, `wrap`,
+   `registerNavigationContainer` and `reportBootFailure` from `core/sentry` and `initI18n` from
+   `core/translations`, and `bootRuntime` (`core/runtime/runtime.ts`) calls `restoreLanguage`
+   once the runtime has booted. And the navigation helpers the ViewModels and layouts call:
+   `navigationService`, `screenOptions` and `formSheetOptions` in `core/navigation`. What the
+   Sentry SDK does at run time (`captureException`, `withSpan`) is behind the `Sentry` Tag.
 
 ## Behaviour notes
 
@@ -178,9 +189,8 @@ convex/
 - `lint.allowedHooksInViews` is empty.
 - Styles are static `StyleSheet.create` objects built from the design-system tokens (`spacing`,
   `fontSize`, `components`), not `createStyles(theme)`: the app has one theme.
-- Stores use `createWithEqualityFn` with `shallow` and register with `registerStore`, which
-  snapshots the initial state by reference: call it before any render and never mutate nested
-  state in place. `resetAllStores()` clears memory only, not MMKV.
+- Stores follow the kit: `createStore` and `createSelectors` from `core/state`, setters at the
+  top level. No store is persisted, so `resetAllStores()` touches memory only, not MMKV.
 - The design system's stories run in the web Storybook (`.storybook/`, Vite and react-native-web)
   and on device (`.rnstorybook/`); see the [README](../../README.md#storybook).
 
@@ -219,7 +229,7 @@ app/
 
 ## Tooling notes
 
-- Zod stays a dependency for the AI SDK's output schema only (`GeneratedTripResponseDTO`);
+- Zod stays a dependency for the AI SDK's output schema only (`GeneratedTripResponseDto`);
   domain schemas are Effect Schema.
 - `kit.config.json` sets `lint.dashes` to `allow`.
 

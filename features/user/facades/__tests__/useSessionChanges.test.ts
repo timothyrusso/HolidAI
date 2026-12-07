@@ -1,12 +1,9 @@
 import { act } from '@testing-library/react-native';
-import { shallow } from 'zustand/shallow';
-import { createWithEqualityFn } from 'zustand/traditional';
-import { registerStore } from '@/features/core/state';
+import { createStore } from '@/features/core/state';
 import { A_CLERK_USER, clerkFake, NoFeatures, renderWithLayer, routerFake } from '@/features/core/testing';
 import { useSessionChanges } from '@/features/user/facades/useSessionChanges';
 
-const wizardStore = createWithEqualityFn<{ destination: string }>()(() => ({ destination: '' }), shallow);
-registerStore(wizardStore);
+const wizardStore = createStore<{ destination: string }>(() => ({ destination: '' }));
 
 afterEach(() => {
   wizardStore.setState({ destination: '' });

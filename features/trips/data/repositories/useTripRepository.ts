@@ -3,9 +3,9 @@ import { useMutation, useQuery } from 'convex/react';
 import { Effect } from 'effect';
 import { api } from '@/convex/_generated/api';
 import { toAppError } from '@/features/core/error';
-import type { ITripRepository } from '@/features/trips/domain/entities/repositories/ITripRepository';
+import type { TripHookRepository } from '@/features/trips/domain/repositories/TripHookRepository';
 
-export const useTripRepository = (): ITripRepository => {
+export const useTripRepository = (): TripHookRepository => {
   const { user } = useUser();
   const userId = user?.id;
 
