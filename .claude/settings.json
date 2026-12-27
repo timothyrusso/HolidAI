@@ -10,7 +10,7 @@
       "source": {
         "source": "github",
         "repo": "timothyrusso/agentic-kit",
-        "ref": "066c2c3ad775ba20e0788624564b76d5db1dcfe2"
+        "ref": "2e7dec8c920a8c651fa552c57efa93c03db01bd1"
       }
     },
     "claude-code-workflows": {
