@@ -122,3 +122,6 @@ the agentic-kit plugin's `agent-memory/README.md`. Humans curate at PR review â€
 - [2026-12-27] The first start on `qa35` can show a blank screen for up to two minutes: about 50 seconds for
   the bundle, then up to another minute before Welcome. Wait for it and snapshot again; it is not a crash.
 - [2026-12-27] The map is grey in builds made on the VPS (#534): a Google Maps key restriction, not a finding.
+- [2026-12-27] To open one trip's detail directly (no generation): get its `_id` with `agent-device react-devtools find TripCard
+  --metro-port 8084` then `inspect @cN` (needs `adb reverse tcp:8097 tcp:8097`), and run `adb shell "am start -a
+  android.intent.action.VIEW -d 'holidai://create-trip/trip-details?id=<id>&fromGenerate=true' com.app.travelplanner"`.
