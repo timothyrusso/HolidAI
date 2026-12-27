@@ -191,6 +191,11 @@ convex/
   `fontSize`, `components`), not `createStyles(theme)`: the app has one theme.
 - Stores follow the kit: `createStore` and `createSelectors` from `core/state`, setters at the
   top level. No store is persisted, so `resetAllStores()` touches memory only, not MMKV.
+- Selectors are hooks by name, on their own object: `tripSelectors.useBudgetInfo()`, from
+  `tripSelectors = createSelectors(useTripGenerationStore)`. The React Compiler (`reactCompiler` in
+  `app.json`) knows a hook only by its name; it caches the result of any other call and skips the
+  call on the next render, which breaks the order of hooks. Import the object and call a selector
+  at the top level of a hook: never from a nested function, and never hand the object out of a hook.
 - `core/design-system` follows the kit's layout: `components/{controls,display,layout,text,icons}`,
   `assets/` and `index.ts`. Two differences, both because the app has one theme and static
   styles: there is no `theme/` folder, and the tokens are a `tokens/` folder (one file per token
@@ -229,6 +234,9 @@ app/
   `react-native-worklets`, `react-native-keyboard-controller`, `react-native-safe-area-context`),
   plus a no-op `@sentry/react-native` (the real SDK leaves a timer that keeps jest running) and
   `expo-router`, which hands out `routerFake`.
+- The app's code goes through the React Compiler in the tests too (`jest.config.cjs`), so a hook it
+  skips fails a test that renders twice. `core/testing/__tests__/reactCompiler.test.ts` fails if
+  the compiler stops running.
 - Coverage is measured over `features/**/*.ts` (`jest.config.cjs`), not the preset's whole tree:
   the Convex functions run on Convex's servers and the Storybook config on Storybook's.
 
@@ -244,6 +252,8 @@ What the kit (0.1.2) does not cover yet, and what HolidAI does meanwhile:
 
 - `domain-no-cross-feature-runtime-import` flags type-only imports: `ai` joins
   `domainPublicApiExceptions` (Exceptions above).
+- The kit's `ARCHITECTURE.md` shows selectors as `useStore.use.name()`, which the React Compiler
+  does not see as a hook: HolidAI's `createSelectors` differs (Views and state above).
 - Only the QA agents read `.claude/agent-memory/`; the builder and reviewer agents do not, so the
   Effect lessons for them live in [EFFECT_NOTES.md](EFFECT_NOTES.md) and `.claude/CLAUDE.md`.
 
