@@ -4,13 +4,12 @@ import { useToast } from '@/features/core/toast';
 import { useLocale } from '@/features/core/translations';
 import { useGenerateTrip } from '@/features/trip-generation/facades/useGenerateTrip';
 import { useSaveTrip } from '@/features/trip-generation/facades/useSaveTrip';
-import { useTripGenerationState } from '@/features/trip-generation/state/useTripGenerationState';
+import { tripSelectors } from '@/features/trip-generation/state/tripGenerationStore';
 import { TokensExhausted, useDecrementTokens, useGetUserTokens } from '@/features/user';
 
 export const useGenerateTripPageLogic = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const { tripSelectors } = useTripGenerationState();
   const { locale } = useLocale();
   // NOTE: accepted exception to the "toast in facades" rule.
   const { showErrorToast } = useToast();
@@ -19,11 +18,11 @@ export const useGenerateTripPageLogic = () => {
   const { decrementTokens } = useDecrementTokens();
   const { userTokens } = useGetUserTokens();
 
-  const datesInfo = tripSelectors.datesInfo();
-  const locationInfo = tripSelectors.locationInfo();
-  const travelersNumber = tripSelectors.travelersNumber();
-  const travelerType = tripSelectors.travelerType();
-  const budgetInfo = tripSelectors.budgetInfo();
+  const datesInfo = tripSelectors.useDatesInfo();
+  const locationInfo = tripSelectors.useLocationInfo();
+  const travelersNumber = tripSelectors.useTravelersNumber();
+  const travelerType = tripSelectors.useTravelerType();
+  const budgetInfo = tripSelectors.useBudgetInfo();
 
   const leave = () => {
     navigationService.toHome();

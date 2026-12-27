@@ -16,8 +16,5 @@ const tripActions: TripGenerationActions = {
   resetTripGenerationState,
 };
 
-/** The wizard's selector hooks (`tripSelectors.budgetInfo()`) and its setters. */
-export const useTripGenerationState = () => ({
-  tripActions,
-  tripSelectors: useTripGenerationStore.use,
-});
+/** The wizard's setters. Its answers are read through `tripSelectors`. */
+export const useTripGenerationState = () => ({ tripActions });

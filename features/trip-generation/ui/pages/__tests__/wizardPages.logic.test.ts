@@ -77,6 +77,19 @@ describe('useTravelersNumberSelectorLogic', () => {
     expect(result.current.state.travelersNumber).toBe(3);
     await done();
   });
+
+  it('selects each number picked in a row', async () => {
+    const { result, done } = await renderWithLayer(NoFeatures, useTravelersNumberSelectorLogic, undefined);
+    const selected: number[] = [];
+
+    for (const index of [2, 6, 0]) {
+      await act(async () => result.current.derived.options[index]?.onPress());
+      selected.push(result.current.state.travelersNumber);
+    }
+
+    expect(selected).toEqual([3, 7, 1]);
+    await done();
+  });
 });
 
 describe('useSelectBudgetPageLogic', () => {
@@ -187,6 +200,34 @@ describe('useReviewTripPageLogic', () => {
     expect(result.current.state).toMatchObject({
       travelers: { travelersNumber: 2, travelersType: 'Couple' },
       budget: 'Moderate',
+    });
+    await done();
+  });
+
+  it('shows the new answers when the user goes back and changes them', async () => {
+    useTripGenerationStore.setState({
+      locationInfo: KYOTO,
+      travelerType: 'Couple',
+      travelersNumber: 2,
+      datesInfo: { startDate: pickedOn(2026, 5, 12), endDate: pickedOn(2026, 5, 15), totalNoOfDays: 4 },
+      budgetInfo: 'Moderate',
+    });
+    const { result, done } = await renderWithLayer(NoFeatures, useReviewTripPageLogic, undefined);
+
+    await act(async () =>
+      useTripGenerationStore.setState({
+        locationInfo: { ...KYOTO, name: 'Osaka, Japan' },
+        travelerType: 'Family',
+        travelersNumber: 5,
+        datesInfo: { startDate: pickedOn(2026, 6, 1), endDate: pickedOn(2026, 6, 3), totalNoOfDays: 3 },
+        budgetInfo: 'Luxury',
+      }),
+    );
+
+    expect(result.current.derived).toEqual({ destination: 'Osaka', dates: '6/1/2026 - 6/3/2026' });
+    expect(result.current.state).toMatchObject({
+      travelers: { travelersNumber: 5, travelersType: 'Family' },
+      budget: 'Luxury',
     });
     await done();
   });

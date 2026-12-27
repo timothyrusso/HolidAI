@@ -4,7 +4,7 @@ const resets = new Set<() => void>();
 
 /**
  * A zustand store that registers for {@link resetAllStores}. Create each store once, at module
- * level, and expose it with `createSelectors`.
+ * level, and read it through `createSelectors`.
  *
  * The reset target is the state the initializer returned, kept by reference: an action replaces a
  * nested object (`set({ locationInfo: next })`), it never changes one in place.

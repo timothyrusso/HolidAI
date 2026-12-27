@@ -36,7 +36,8 @@ const initialState: TripGenerationState = {
   budgetInfo: '',
 };
 
-const tripGenerationStore = createStore<TripGenerationState & TripGenerationActions>(set => ({
+/** The answers of the create-trip wizard, kept while the user moves between its steps. */
+export const useTripGenerationStore = createStore<TripGenerationState & TripGenerationActions>(set => ({
   ...initialState,
   setLocationInfo: locationInfo => set({ locationInfo }),
   setTravelerType: travelerType => set({ travelerType }),
@@ -46,5 +47,5 @@ const tripGenerationStore = createStore<TripGenerationState & TripGenerationActi
   resetTripGenerationState: () => set(initialState),
 }));
 
-/** The answers of the create-trip wizard, kept while the user moves between its steps. */
-export const useTripGenerationStore = createSelectors(tripGenerationStore);
+/** A hook per answer of the wizard: `tripSelectors.useBudgetInfo()`. */
+export const tripSelectors = createSelectors(useTripGenerationStore);
