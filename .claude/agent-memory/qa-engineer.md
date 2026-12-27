@@ -10,7 +10,8 @@ the agentic-kit plugin's `agent-memory/README.md`. Humans curate at PR review â€
   (e.g. 22.11.0) and silently breaks Metro/CLI tooling with errors that look like code bugs.
   Check `node --version` vs `engines.node` first; `nvm use 22.20.0` fixes it.
 - Linux VPS (Android only, no iOS): emulator AVD `qa35`, x86_64. Load the SDK paths first with
-  `. ~/.profile`, then boot it with `emulator -avd qa35 -no-window -no-audio -gpu swiftshader_indirect`.
+  `. ~/.profile`. After any build, never before, boot it with `emulator -avd qa35 -no-window -no-audio
+  -gpu swiftshader_indirect`. One QA run at a time on the VPS: all runs share this emulator and Metro port.
 - On the VPS, `CLAUDE.md` in the parent folder gives the command that prints the test sign-in
   address. Never open `.env` for it, and never write the address anywhere.
 
@@ -112,10 +113,12 @@ the agentic-kit plugin's `agent-memory/README.md`. Humans curate at PR review â€
 - [2026-11-01] `.env` reads are denied here; sign-in works without it from the prefilled "Last Used" `+clerk_test` address and code 424242.
 - [2026-12-27] The Linux VPS has 7.6 GB of RAM: build with the emulator off (`npx expo prebuild
   --platform android`, then in `android/` `./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64`,
-  then `./gradlew --stop`), and only then boot `qa35` and `adb install -r` the APK.
-- [2026-12-27] To attach the dev build on the VPS: `npx expo start --dev-client --port 8084`, `adb reverse
-  tcp:8084 tcp:8084`, then open `holidai://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8084` and
+  then `./gradlew --stop`), and only then boot `qa35` and, from the repo root, run
+  `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. This keeps the app's data: to test
+  sign-in from scratch, run `adb shell pm clear com.app.travelplanner` first.
+- [2026-12-27] To attach the dev build on the VPS: `npx expo start --dev-client --port 8084` (`qa.metroPort`
+  in `kit.config.json`), `adb reverse tcp:8084 tcp:8084`, then open `holidai://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8084` and
   close the dev menu ("Continue", then "Close").
-- [2026-12-27] The first start on `qa35` is slow: about 50 seconds for the bundle, then a blank screen for up
-  to another minute before Welcome. Wait for it and snapshot again; it is not a crash.
+- [2026-12-27] The first start on `qa35` can show a blank screen for up to two minutes: about 50 seconds for
+  the bundle, then up to another minute before Welcome. Wait for it and snapshot again; it is not a crash.
 - [2026-12-27] The map is grey in builds made on the VPS (#534): a Google Maps key restriction, not a finding.
