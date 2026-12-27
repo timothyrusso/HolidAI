@@ -20,17 +20,17 @@ export const useHeaderIconsLogic = () => {
     toggleFavoriteTrip({ id: trip._id, isFavorite: !trip.isFavorite });
   }, [trip, toggleFavoriteTrip]);
 
-  const handleDeleteTrip = () => {
-    if (!trip) return;
-    deleteTrip(trip._id, { onSuccess: () => navigationService.back() });
-  };
-
   const goBackHandler = () => {
     if (fromGenerate === 'true') {
       navigationService.toHome();
     } else {
       navigationService.back();
     }
+  };
+
+  const handleDeleteTrip = () => {
+    if (!trip) return;
+    deleteTrip(trip._id, { onSuccess: goBackHandler });
   };
 
   return {
