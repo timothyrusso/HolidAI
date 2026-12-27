@@ -1,7 +1,7 @@
 import { translateDate } from '@/features/core/dates';
 import { navigationService } from '@/features/core/navigation';
 import { useLocale } from '@/features/core/translations';
-import { useTripGenerationState } from '@/features/trip-generation/state/useTripGenerationState';
+import { tripSelectors } from '@/features/trip-generation/state/tripGenerationStore';
 
 export type TripRecap = {
   title: string;
@@ -12,11 +12,16 @@ export type TripRecap = {
 const animation = require('@/features/core/design-system/assets/lottie/photo_animation.json');
 
 export const useReviewTripPageLogic = () => {
-  const { tripSelectors } = useTripGenerationState();
   const { locale } = useLocale();
 
+  const datesInfo = tripSelectors.useDatesInfo();
+  const locationInfo = tripSelectors.useLocationInfo();
+  const travelersNumber = tripSelectors.useTravelersNumber();
+  const travelerType = tripSelectors.useTravelerType();
+  const budgetInfo = tripSelectors.useBudgetInfo();
+
   const getTripDates = () => {
-    const { startDate, endDate } = tripSelectors.datesInfo();
+    const { startDate, endDate } = datesInfo;
     return startDate && `${translateDate(locale, startDate)}${endDate ? ` - ${translateDate(locale, endDate)}` : ''}`;
   };
 
@@ -27,14 +32,14 @@ export const useReviewTripPageLogic = () => {
   return {
     state: {
       travelers: {
-        travelersNumber: tripSelectors.travelersNumber(),
-        travelersType: tripSelectors.travelerType(),
+        travelersNumber,
+        travelersType: travelerType,
       },
-      budget: tripSelectors.budgetInfo(),
+      budget: budgetInfo,
       animation,
     },
     derived: {
-      destination: tripSelectors.locationInfo().name.split(',')[0],
+      destination: locationInfo.name.split(',')[0],
       dates: getTripDates() ?? '',
     },
     effects: {

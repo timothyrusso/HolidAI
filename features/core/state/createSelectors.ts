@@ -1,19 +1,23 @@
 import type { StoreApi, UseBoundStore } from 'zustand';
 
-/** One hook per key of the state, each subscribing to that key alone. */
-type Selectors<T> = { readonly [K in keyof T]: () => T[K] };
+/** One hook per key of the state, `use<Key>()`, each subscribing to that key alone. */
+export type Selectors<T> = { readonly [K in keyof T & string as `use${Capitalize<K>}`]: () => T[K] };
 
-/** The store, plus `use.<key>()` selector hooks. */
-export type WithSelectors<T> = UseBoundStore<StoreApi<T>> & { readonly use: Selectors<T> };
+const selectorName = (key: string) => `use${key.charAt(0).toUpperCase()}${key.slice(1)}`;
 
 /**
- * Adds a selector hook per state key: `useTripGenerationStore.use.budgetInfo()`. Call it once, at
- * module level, where the store is created.
+ * Builds a selector hook per state key: `tripSelectors.useBudgetInfo()`. Call it once, at module
+ * level, where the store is created, and export the result under a name that is not a hook's.
+ *
+ * The React Compiler knows a hook only by its name: it caches the result of any other call and
+ * skips the call on the next render. So call a selector on the imported object, at the top level
+ * of a hook; the compiler rejects one read from a hook (`useTripStore.useBudgetInfo()`) or from a
+ * hook's return value.
  */
-export function createSelectors<T extends object>(store: UseBoundStore<StoreApi<T>>): WithSelectors<T> {
-  const use: Partial<Record<keyof T, () => unknown>> = {};
-  for (const key of Object.keys(store.getState()) as (keyof T)[]) {
-    use[key] = () => store(state => state[key]);
+export function createSelectors<T extends object>(store: UseBoundStore<StoreApi<T>>): Selectors<T> {
+  const selectors: Record<string, () => unknown> = {};
+  for (const key of Object.keys(store.getState()) as (keyof T & string)[]) {
+    selectors[selectorName(key)] = () => store(state => state[key]);
   }
-  return Object.assign(store, { use: use as Selectors<T> });
+  return selectors as Selectors<T>;
 }
