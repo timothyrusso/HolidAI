@@ -9,10 +9,10 @@ const selectorName = (key: string) => `use${key.charAt(0).toUpperCase()}${key.sl
  * Builds a selector hook per state key: `tripSelectors.useBudgetInfo()`. Call it once, at module
  * level, where the store is created, and export the result under a name that is not a hook's.
  *
- * The React Compiler knows a hook only by its name: it caches the result of any other call and
- * skips the call on the next render. So call a selector on the imported object, at the top level
- * of a hook; the compiler rejects one read from a hook (`useTripStore.useBudgetInfo()`) or from a
- * hook's return value.
+ * The React Compiler knows a hook only by its name: it may cache a selector named otherwise like a
+ * regular call and skip it, with the Zustand hook inside, on a later render whose inputs have not
+ * changed. So call a selector on the imported object, at the top level of a hook; the compiler
+ * rejects one read from a hook (`useTripStore.useBudgetInfo()`) or from a hook's return value.
  */
 export function createSelectors<T extends object>(store: UseBoundStore<StoreApi<T>>): Selectors<T> {
   const selectors: Record<string, () => unknown> = {};

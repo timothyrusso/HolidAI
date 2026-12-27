@@ -193,9 +193,10 @@ convex/
   top level. No store is persisted, so `resetAllStores()` touches memory only, not MMKV.
 - Selectors are hooks by name, on their own object: `tripSelectors.useBudgetInfo()`, from
   `tripSelectors = createSelectors(useTripGenerationStore)`. The React Compiler (`reactCompiler` in
-  `app.json`) knows a hook only by its name; it caches the result of any other call and skips the
-  call on the next render, which breaks the order of hooks. Import the object and call a selector
-  at the top level of a hook: never from a nested function, and never hand the object out of a hook.
+  `app.json`) knows a hook only by its name. It may cache a selector named otherwise like a regular
+  call and skip it, with the Zustand hook inside, on a later render whose inputs have not changed,
+  which breaks the order of hooks. Import the object and call a selector at the top level of a
+  hook: never from a nested function, and never hand the object out of a hook.
 - `core/design-system` follows the kit's layout: `components/{controls,display,layout,text,icons}`,
   `assets/` and `index.ts`. Two differences, both because the app has one theme and static
   styles: there is no `theme/` folder, and the tokens are a `tokens/` folder (one file per token
