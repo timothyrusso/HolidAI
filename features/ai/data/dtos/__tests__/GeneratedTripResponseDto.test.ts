@@ -21,6 +21,14 @@ describe('GeneratedTripSchema mirrors GeneratedTripResponseDto', () => {
     expect(decodeSdk(answer).data?.tripDetails.startDate).toBe('2026-05-12');
   });
 
+  it('both write the missing zeros of the start and end date', () => {
+    const unpadded = { ...answer, tripDetails: { ...answer.tripDetails, startDate: '1/2/2026', endDate: '2026-2-3' } };
+    const padded = { startDate: '2026-02-01', endDate: '2026-02-03' };
+
+    expect(Schema.decodeUnknownSync(GeneratedTripSchema)(unpadded).tripDetails).toMatchObject(padded);
+    expect(decodeSdk(unpadded).data?.tripDetails).toMatchObject(padded);
+  });
+
   it('both default the fields the enrichment fills to empty', () => {
     const domain = Schema.decodeUnknownSync(GeneratedTripSchema)(answer);
 
