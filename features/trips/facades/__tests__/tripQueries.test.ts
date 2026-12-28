@@ -88,7 +88,7 @@ describe('useGetUpcomingTrip', () => {
     await done();
   });
 
-  describe('with trips saved without the zeros in their dates', () => {
+  describe('with trips saved with dates that are not in ISO format', () => {
     afterEach(() => jest.useRealTimers());
 
     it('returns the trip starting soonest, as it was saved', async () => {
@@ -106,10 +106,10 @@ describe('useGetUpcomingTrip', () => {
       await done();
     });
 
-    it('skips a trip that started before today', async () => {
+    it.each(['2026-9-1', '2026/02/01'])('skips a trip that started before today, on %s', async startDate => {
       jest.useFakeTimers({ now: new Date('2026-10-05T12:00:00Z'), advanceTimers: true });
       clerkFake.signIn();
-      TripsBackendFake([aTripStarting('trip_1_september', '2026-9-1')]);
+      TripsBackendFake([aTripStarting('trip_started', startDate)]);
       const { result, done } = await renderWithLayer(NoFeatures, useGetUpcomingTrip, undefined);
 
       expect(result.current).toEqual({ upcomingTrip: undefined, isLoading: false });
