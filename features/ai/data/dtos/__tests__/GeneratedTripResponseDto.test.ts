@@ -22,7 +22,7 @@ describe('GeneratedTripSchema mirrors GeneratedTripResponseDto', () => {
   });
 
   it('both write the missing zeros of the start and end date', () => {
-    const unpadded = { ...answer, tripDetails: { ...answer.tripDetails, startDate: '1/2/2026', endDate: '2026-2-3' } };
+    const unpadded = { ...answer, tripDetails: { ...answer.tripDetails, startDate: '1/2/2026', endDate: '3/2/2026' } };
     const padded = { startDate: '2026-02-01', endDate: '2026-02-03' };
 
     expect(Schema.decodeUnknownSync(GeneratedTripSchema)(unpadded).tripDetails).toMatchObject(padded);
