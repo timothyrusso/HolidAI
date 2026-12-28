@@ -87,4 +87,33 @@ describe('useGetUpcomingTrip', () => {
     expect(result.current).toEqual({ upcomingTrip: undefined, isLoading: false });
     await done();
   });
+
+  describe('with trips saved with dates that are not in ISO format', () => {
+    afterEach(() => jest.useRealTimers());
+
+    it('returns the trip starting soonest, as it was saved', async () => {
+      jest.useFakeTimers({ now: new Date('2027-01-01T12:00:00Z'), advanceTimers: true });
+      clerkFake.signIn();
+      const soonest = aTripStarting('trip_5_january', '2027-1-5');
+      TripsBackendFake([
+        aTripStarting('trip_10_february', '2027-02-10'),
+        aTripStarting('trip_20_january', '2027-01-20'),
+        soonest,
+      ]);
+      const { result, done } = await renderWithLayer(NoFeatures, useGetUpcomingTrip, undefined);
+
+      expect(result.current.upcomingTrip).toEqual(soonest);
+      await done();
+    });
+
+    it.each(['2026-9-1', '2026/02/01'])('skips a trip that started before today, on %s', async startDate => {
+      jest.useFakeTimers({ now: new Date('2026-10-05T12:00:00Z'), advanceTimers: true });
+      clerkFake.signIn();
+      TripsBackendFake([aTripStarting('trip_started', startDate)]);
+      const { result, done } = await renderWithLayer(NoFeatures, useGetUpcomingTrip, undefined);
+
+      expect(result.current).toEqual({ upcomingTrip: undefined, isLoading: false });
+      await done();
+    });
+  });
 });

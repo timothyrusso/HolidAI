@@ -125,3 +125,9 @@ the agentic-kit plugin's `agent-memory/README.md`. Humans curate at PR review â€
 - [2026-12-27] To open one trip's detail directly (no generation): get its `_id` with `agent-device react-devtools find TripCard
   --metro-port 8084` then `inspect @cN` (needs `adb reverse tcp:8097 tcp:8097`), and run `adb shell "am start -a
   android.intent.action.VIEW -d 'holidai://create-trip/trip-details?id=<id>&fromGenerate=true' com.app.travelplanner"`.
+- [2026-12-28] To seed trips with chosen dates (`npx convex run` is not signed in on the VPS): use the app's own
+  Convex client over Metro's debugger (socket URL from `localhost:8084/json/list`, header `Origin:
+  http://127.0.0.1:8084`, `Runtime.evaluate`; find the client in the fiber props, then `trips:createTrip`), and
+  delete what you seeded with `trips:deleteTrip`. To move "today": `adb root`,
+  `adb shell settings put global auto_time 0`, `adb shell date MMDDhhmmYYYY.ss`; restore both, `adb unroot`, and
+  redo `adb reverse`.
