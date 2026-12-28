@@ -1,13 +1,24 @@
+const DAY = '0?[1-9]|[12][0-9]|3[01]';
+const MONTH = '0?[1-9]|1[0-2]';
+const DAY_MONTH_YEAR = new RegExp(`^(${DAY})/(${MONTH})/([0-9]{4})$`);
+const YEAR_MONTH_DAY = new RegExp(`^([0-9]{4})-(${MONTH})-(${DAY})$`);
+
+const toISO = (year: string, month: string, day: string): string =>
+  `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+
 /**
- * Normalizes an AI-returned date string to ISO format (YYYY-MM-DD).
- * The AI is prompted to return ISO format but occasionally deviates to DD/MM/YYYY.
- * @param dateStr - Date string in ISO (YYYY-MM-DD) or DD/MM/YYYY format.
- * @returns The date in ISO format.
+ * Normalizes an AI-returned date string to ISO format (YYYY-MM-DD), with zeros, so that ISO dates
+ * compare correctly as text. The AI is prompted to return ISO format but occasionally deviates to
+ * D/M/YYYY or leaves the zeros out.
+ * @param dateStr - Date string in YYYY-M-D or D/M/YYYY format, with or without the zeros.
+ * @returns The date in ISO format, or `dateStr` unchanged when it is in neither format.
  */
 export const normalizeDateToISO = (dateStr: string): string => {
-  if (dateStr.includes('/')) {
-    const [day, month, year] = dateStr.split('/');
-    return `${year}-${month}-${day}`;
-  }
+  const [, day, month, year] = DAY_MONTH_YEAR.exec(dateStr) ?? [];
+  if (day && month && year) return toISO(year, month, day);
+
+  const [, isoYear, isoMonth, isoDay] = YEAR_MONTH_DAY.exec(dateStr) ?? [];
+  if (isoYear && isoMonth && isoDay) return toISO(isoYear, isoMonth, isoDay);
+
   return dateStr;
 };
