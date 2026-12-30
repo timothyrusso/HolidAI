@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { navigationService } from '@/features/core/navigation';
 import { useToast } from '@/features/core/toast';
 import { useLocale } from '@/features/core/translations';
@@ -9,6 +9,7 @@ import { TokensExhausted, useDecrementTokens, useGetUserTokens } from '@/feature
 
 export const useGenerateTripPageLogic = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const hasStarted = useRef(false);
 
   const { locale } = useLocale();
   // NOTE: accepted exception to the "toast in facades" rule.
@@ -57,9 +58,13 @@ export const useGenerateTripPageLogic = () => {
     );
   };
 
+  // NOTE: runs once, when the balance first arrives. The balance changes again while the page is
+  // mounted (the trip spends it), and that must not start a second trip.
   useEffect(() => {
+    if (userTokens === undefined || hasStarted.current) return;
+    hasStarted.current = true;
     generateTrip();
-  }, []);
+  }, [userTokens]);
 
   return { state: { isLoading } };
 };

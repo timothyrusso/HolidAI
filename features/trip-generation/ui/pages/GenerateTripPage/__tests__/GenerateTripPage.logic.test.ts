@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react-native';
+import { act, waitFor } from '@testing-library/react-native';
 import { api } from '@/convex/_generated/api';
 import { GeminiSearchError } from '@/features/ai';
 import { clerkFake, convexFake, renderWithLayer, routerFake } from '@/features/core/testing';
@@ -22,6 +22,12 @@ const aBackend = (tokens: number) => {
     return 'trip_kyoto';
   });
   return balance;
+};
+
+/** The balance has not arrived yet; the function returned makes it arrive at the next render. */
+const whileBalanceLoads = (backend: ReturnType<typeof aBackend>) => {
+  convexFake.setQuery(api.users.getUserTokens, () => undefined);
+  return () => convexFake.setQuery(api.users.getUserTokens, () => backend.tokens);
 };
 
 const aWizard = () =>
@@ -77,6 +83,58 @@ describe('useGenerateTripPageLogic', () => {
 
     await waitFor(() => expect(destinations()).toEqual([{ verb: 'replace', href: '/home-page' }]));
     expect(backend.created).toBe(0);
+    await done();
+  });
+
+  it('waits for a loading balance, then generates one trip', async () => {
+    const backend = aBackend(10);
+    const balanceArrives = whileBalanceLoads(backend);
+    const { result, rerender, done } = await renderWithLayer(answers, useGenerateTripPageLogic, undefined);
+    expect(result.current.state.isLoading).toBe(true);
+    expect(destinations()).toEqual([]);
+
+    balanceArrives();
+    await act(async () => rerender(undefined));
+
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+    expect(backend).toEqual({ tokens: 6, created: 1 });
+    await done();
+  });
+
+  it('waits for a loading balance, then goes home without generating when it is zero', async () => {
+    const backend = aBackend(0);
+    const balanceArrives = whileBalanceLoads(backend);
+    const { rerender, done } = await renderWithLayer(answers, useGenerateTripPageLogic, undefined);
+    expect(destinations()).toEqual([]);
+
+    balanceArrives();
+    await act(async () => rerender(undefined));
+
+    await waitFor(() => expect(destinations()).toEqual([{ verb: 'replace', href: '/home-page' }]));
+    expect(backend.created).toBe(0);
+    await done();
+  });
+
+  it('generates one trip when the balance changes while it is being saved', async () => {
+    const backend = aBackend(10);
+    convexFake.hold();
+    const { result, rerender, done } = await renderWithLayer(answers, useGenerateTripPageLogic, undefined);
+
+    backend.tokens = 8;
+    await act(async () => rerender(undefined));
+    await act(async () => convexFake.release());
+
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+    expect(backend).toEqual({ tokens: 4, created: 1 });
+    await done();
+  });
+
+  it('stays on the trip when it spends the last tokens', async () => {
+    const backend = aBackend(4);
+    const { done } = await renderWithLayer(answers, useGenerateTripPageLogic, undefined);
+
+    await waitFor(() => expect(backend.tokens).toBe(0));
+    expect(destinations().map(({ verb }) => verb)).toEqual(['push']);
     await done();
   });
 
