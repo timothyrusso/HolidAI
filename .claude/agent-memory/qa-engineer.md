@@ -131,3 +131,8 @@ the agentic-kit plugin's `agent-memory/README.md`. Humans curate at PR review â€
   delete what you seeded with `trips:deleteTrip`. To move "today": `adb root`,
   `adb shell settings put global auto_time 0`, `adb shell date MMDDhhmmYYYY.ss`; restore both, `adb unroot`, and
   redo `adb reverse`.
+- [2026-12-30] To force a Convex query to loading or to a chosen value without touching the backend: over Metro's
+  debugger, find the `ConvexReactClient` in the fiber props, wrap `client.cachedSync.localQueryResult` (return
+  `undefined` or your value) and call the callbacks in `client.listeners`; wrap `client.mutation` to block the token
+  spend. Send no `Runtime.evaluate` during trip generation (one native crash happened while polling). To stop the
+  dev-client gear covering the Profile tab, switch off "Tools button" in the dev menu, and switch it on afterwards.
