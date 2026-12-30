@@ -37,11 +37,28 @@ describe('useGetUserTokens', () => {
     await done();
   });
 
-  it('returns no tokens while nobody is signed in', async () => {
-    UserBackendFake(7);
+  it('returns zero for a user with no tokens left', async () => {
+    clerkFake.signIn();
+    UserBackendFake(0);
     const { result, done } = await renderWithLayer(NoFeatures, useGetUserTokens, undefined);
 
     expect(result.current.userTokens).toBe(0);
+    await done();
+  });
+
+  it('returns no balance while it loads', async () => {
+    clerkFake.signIn();
+    const { result, done } = await renderWithLayer(NoFeatures, useGetUserTokens, undefined);
+
+    expect(result.current.userTokens).toBeUndefined();
+    await done();
+  });
+
+  it('returns no balance while nobody is signed in', async () => {
+    UserBackendFake(7);
+    const { result, done } = await renderWithLayer(NoFeatures, useGetUserTokens, undefined);
+
+    expect(result.current.userTokens).toBeUndefined();
     await done();
   });
 });
