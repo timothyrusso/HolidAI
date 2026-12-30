@@ -115,9 +115,9 @@ describe('useSelectBudgetPageLogic', () => {
 });
 
 describe('useSelectDatesPageLogic', () => {
-  const renderDates = async () => {
+  const renderDates = async (tokens = 6) => {
     clerkFake.signIn();
-    convexFake.setQuery(api.users.getUserTokens, () => 6);
+    convexFake.setQuery(api.users.getUserTokens, () => tokens);
     return renderWithLayer(NoFeatures, useSelectDatesPageLogic, undefined);
   };
 
@@ -126,6 +126,21 @@ describe('useSelectDatesPageLogic', () => {
 
     expect(result.current.derived.numberOfDays).toBe(0);
     expect(result.current.state.userTokens).toBe(6);
+    await done();
+  });
+
+  it('has no balance to limit the dates with while it loads', async () => {
+    clerkFake.signIn();
+    const { result, done } = await renderWithLayer(NoFeatures, useSelectDatesPageLogic, undefined);
+
+    expect(result.current.state.userTokens).toBeUndefined();
+    await done();
+  });
+
+  it('shows a loaded balance of zero as zero', async () => {
+    const { result, done } = await renderDates(0);
+
+    expect(result.current.state.userTokens).toBe(0);
     await done();
   });
 
