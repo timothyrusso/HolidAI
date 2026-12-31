@@ -108,7 +108,7 @@ the agentic-kit plugin's `agent-memory/README.md`. Humans curate at PR review â€
   its known coordinates after heavy interaction (picker dropdowns, rapid nav) with no AX/visual
   change and no error â€” not a hang. `open <app> --session <s> --relaunch` recovers it; don't sink
   retries into re-tapping the same spot.
-- [2026-11-01] The dev-client gear overlay sits on top-right header buttons (trip-detail heart) and swallows taps; drag it aside with `swipe 360 108 200 500` before tapping.
+- [2026-11-01] The dev-client gear overlay sits on top-right header buttons (trip-detail heart) and swallows taps; drag it aside with `swipe 360 108 200 500` before tapping. When it covers the Profile tab, switch off "Tools button" in the dev menu, and switch it on afterwards.
 - [2026-11-01] A per-simulator network cut is not available without touching the host network (Wi-Fi, proxy, or Network Link Conditioner with GUI and sudo); plan network-off scenarios as BLOCKED unless the lead approves a host-wide cut.
 - [2026-11-01] `.env` reads are denied here; sign-in works without it from the prefilled "Last Used" `+clerk_test` address and code 424242.
 - [2026-12-27] The Linux VPS has 7.6 GB of RAM: build with the emulator off (`npx expo prebuild
@@ -134,5 +134,7 @@ the agentic-kit plugin's `agent-memory/README.md`. Humans curate at PR review â€
 - [2026-12-30] To force a Convex query to loading or to a chosen value without touching the backend: over Metro's
   debugger, find the `ConvexReactClient` in the fiber props, wrap `client.cachedSync.localQueryResult` (return
   `undefined` or your value) and call the callbacks in `client.listeners`; wrap `client.mutation` to block the token
-  spend. Send no `Runtime.evaluate` during trip generation (one native crash happened while polling). To stop the
-  dev-client gear covering the Profile tab, switch off "Tools button" in the dev menu, and switch it on afterwards.
+  spend.
+- [2026-12-30] One Hermes crash (`libhermesvm.so`, SIGSEGV) happened during a trip generation while Metro's debugger
+  was being polled; the cause is not established. If it recurs, save `adb logcat -b crash` and repeat the run
+  without polling.
