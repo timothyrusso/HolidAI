@@ -14,6 +14,14 @@ describe('useStartNewTrip', () => {
     await done();
   });
 
+  it('lets a user start a trip while the balance loads', async () => {
+    clerkFake.signIn();
+    const { result, done } = await renderWithLayer(NoFeatures, useStartNewTrip, undefined);
+
+    expect(result.current.canStart()).toBe(true);
+    await done();
+  });
+
   it('stops a user with no tokens left', async () => {
     clerkFake.signIn();
     withTokens(0);

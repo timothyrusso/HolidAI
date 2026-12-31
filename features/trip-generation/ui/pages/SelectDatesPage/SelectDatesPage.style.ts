@@ -11,6 +11,9 @@ export const style = StyleSheet.create({
     paddingVertical: spacing.TripleAndHalf,
     marginTop: spacing.Double,
   },
+  calendarSpinner: {
+    alignSelf: 'center',
+  },
   calendarText: {
     fontFamily: fontFamily.interMedium,
   },
