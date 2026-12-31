@@ -38,6 +38,24 @@ describe('useProfilePageLogic', () => {
     await done();
   });
 
+  it('has no tokens to show while the balance loads', async () => {
+    clerkFake.signIn();
+    const { result, done } = await renderWithLayer(storage.layer, useProfilePageLogic, undefined);
+
+    expect(result.current.state.userTokens).toBeUndefined();
+    await done();
+  });
+
+  it('shows zero tokens to a user with none left', async () => {
+    clerkFake.signIn();
+    aBackend();
+    convexFake.setQuery(api.users.getUserTokens, () => 0);
+    const { result, done } = await renderWithLayer(storage.layer, useProfilePageLogic, undefined);
+
+    expect(result.current.state.userTokens).toBe(0);
+    await done();
+  });
+
   it('shows the user as loading while nobody is signed in', async () => {
     aBackend();
     const { result, done } = await renderWithLayer(storage.layer, useProfilePageLogic, undefined);

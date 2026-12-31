@@ -43,6 +43,11 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
   },
+  valueSkeleton: {
+    width: '100%',
+    height: '100%',
+    borderRadius: spacing.Fourfold,
+  },
   pressed: {
     opacity: opacity.opacity60,
   },
