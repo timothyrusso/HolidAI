@@ -29,7 +29,8 @@ jobs:
       - name: Open a PR if anything changed
         uses: peter-evans/create-pull-request@v8
         with:
-          commit-message: 'chore(deps): update Claude skills'
+          # The scope must be an issue number (commitlint), so every run uses the permanent issue #551.
+          commit-message: 'chore(551): update Claude skills'
           title: 'chore: update Claude skills'
           body: |
             Automated weekly `skills update --project`.
