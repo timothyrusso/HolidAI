@@ -15,7 +15,9 @@ concurrency:
 
 jobs:
   setup-pr:
-    if: github.event.pull_request.head.repo.fork == false
+    # The weekly skills pull request always reuses the permanent issue #551: linking it here would
+    # close that issue on every merge, and rename the pull request to the issue's title.
+    if: github.event.pull_request.head.repo.fork == false && github.event.pull_request.head.ref != 'chore/update-claude-skills'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
